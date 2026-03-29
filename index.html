@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Science Fundamentals – Module 4: Data Cleaning & Preprocessing | HackSkill</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white:       #ffffff;
+    --snow:        #f6faf8;
+    --paper:       #edf6f1;
+    --ink:         #0b1612;
+    --ink-mid:     #1e3528;
+    --ink-soft:    #4a6657;
+    --muted:       #88a898;
+    --border:      #d6e9df;
+
+    /* Module 4 accent — deep emerald / teal-green */
+    --accent:      #0d9e6e;
+    --accent-dark: #096e4c;
+    --accent-bg:   #eafaf3;
+    --accent-mid:  #a7e8cc;
+
+    --violet:      #5b21b6;
+    --violet-bg:   #f3eeff;
+    --violet-mid:  #c4b5fd;
+
+    --amber:       #b45309;
+    --amber-bg:    #fffbeb;
+    --amber-mid:   #fde68a;
+
+    --rose:        #9f1239;
+    --rose-bg:     #fff1f2;
+    --rose-mid:    #fecdd3;
+
+    --sky:         #0369a1;
+    --sky-bg:      #f0f9ff;
+    --sky-mid:     #bae6fd;
+
+    --slate:       #374151;
+    --slate-bg:    #f8fafc;
+    --slate-mid:   #cbd5e1;
+
+    --code-bg:     #0d1f17;
+    --code-text:   #d4f5e5;
+
+    --shadow:      0 2px 16px rgba(11,22,18,.07);
+    --shadow-lg:   0 8px 40px rgba(11,22,18,.13);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #0b1612;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; overflow: hidden;
+  }
+
+  /* ── Deck ── */
+  .deck { position: relative; width:100vw; height:100vh; }
+
+  .slide {
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    background: var(--white);
+    opacity:0; pointer-events:none;
+    transition: opacity .4s ease, transform .4s ease;
+    transform: translateX(24px);
+    overflow: hidden;
+  }
+  .slide.active { opacity:1; pointer-events:all; transform: translateX(0); }
+
+  /* ── Header strip ── */
+  .hstrip {
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 12px 40px;
+    background: var(--ink);
+    flex-shrink: 0;
+  }
+  .hstrip-left { display:flex; align-items:center; gap:14px; }
+  .module-badge {
+    background: var(--accent); color: white;
+    font-size:11px; font-weight:700; letter-spacing:1.5px;
+    padding: 4px 12px; border-radius:4px; text-transform:uppercase;
+  }
+  .hstrip-title {
+    font-family:'Fraunces',serif; font-size:15px; color:rgba(255,255,255,.9); font-weight:400;
+  }
+  .hstrip-right { display:flex; align-items:center; gap:16px; }
+  .slide-num { font-size:12px; color:rgba(255,255,255,.4); font-weight:500; letter-spacing:.5px; }
+  .video-tag {
+    font-size:11px; font-weight:700; letter-spacing:1px; padding:3px 10px;
+    border-radius:4px; text-transform:uppercase;
+  }
+  .video-tag.v1 { background:rgba(13,158,110,.25); color:#34d399; border:1px solid rgba(13,158,110,.4); }
+  .video-tag.v2 { background:rgba(91,33,182,.3); color:#c4b5fd; border:1px solid rgba(91,33,182,.5); }
+  .video-tag.v3 { background:rgba(180,83,9,.3); color:#fbbf24; border:1px solid rgba(180,83,9,.5); }
+
+  /* ── Progress ── */
+  .prog-track { height:3px; background:var(--border); flex-shrink:0; }
+  .prog-fill { height:100%; background: linear-gradient(90deg, var(--accent), var(--violet)); transition:width .4s ease; }
+
+  /* ── Body ── */
+  .body { flex:1; display:flex; flex-direction:column; padding:36px 52px; overflow:hidden; }
+  .body.center { align-items:center; justify-content:center; text-align:center; }
+  .body.split { flex-direction:row; gap:44px; align-items:stretch; }
+  .body.no-pad { padding:0; }
+
+  /* ── Type ── */
+  .eyebrow {
+    font-size:10.5px; font-weight:700; letter-spacing:2.5px;
+    text-transform:uppercase; color:var(--accent);
+    display:flex; align-items:center; gap:9px; margin-bottom:12px;
+  }
+  .eyebrow::before { content:''; display:block; width:20px; height:2px; background:var(--accent); }
+
+  h1.cover-title {
+    font-family:'Fraunces',serif; font-size:clamp(36px,4.2vw,56px);
+    color:var(--ink); line-height:1.1; letter-spacing:-1.5px; margin-bottom:16px;
+  }
+  h1.cover-title em { color:var(--accent); font-style:italic; }
+
+  h2.sec {
+    font-family:'Fraunces',serif; font-size:clamp(24px,2.8vw,38px);
+    color:var(--ink); line-height:1.15; letter-spacing:-.6px; margin-bottom:22px;
+  }
+  h2.sec em { color:var(--accent); font-style:italic; }
+  h2.sec.vi em { color:var(--violet); }
+  h2.sec.am em { color:var(--amber); }
+  h2.sec.sk em { color:var(--sky); }
+
+  .lead { font-size:17px; color:var(--ink-soft); line-height:1.7; max-width:640px; }
+  .body-t { font-size:14.5px; color:var(--ink-soft); line-height:1.7; }
+
+  /* ── Cards ── */
+  .card {
+    background:var(--snow); border:1px solid var(--border);
+    border-radius:12px; padding:20px 24px;
+  }
+  .card-label { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:1.8px; margin-bottom:8px; }
+
+  /* ── Chip ── */
+  .chip {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:5px 13px; border-radius:999px;
+    font-size:12.5px; font-weight:600;
+  }
+  .chip.ac { background:var(--accent-bg); color:var(--accent); }
+  .chip.vi { background:var(--violet-bg); color:var(--violet); }
+  .chip.am { background:var(--amber-bg);  color:var(--amber);  }
+  .chip.rs { background:var(--rose-bg);   color:var(--rose);   }
+  .chip.sk { background:var(--sky-bg);    color:var(--sky);    }
+  .chip.sl { background:var(--slate-bg);  color:var(--slate);  }
+
+  /* ── Code block ── */
+  .code {
+    background:var(--code-bg); border-radius:10px;
+    padding:20px 24px; font-family:'JetBrains Mono',monospace;
+    font-size:13px; line-height:1.85; color:var(--code-text);
+    overflow-x:auto; position:relative;
+  }
+  .code .kw  { color:#7dd3fc; }
+  .code .fn  { color:#6ee7b7; }
+  .code .st  { color:#fde68a; }
+  .code .cm  { color:#4d7a62; font-style:italic; }
+  .code .nm  { color:#fb923c; }
+  .code .op  { color:#a5f3fc; }
+  .code .out { color:#86efac; }
+  .code .err { color:#fca5a5; }
+  .code-label {
+    position:absolute; top:10px; right:14px;
+    font-size:10px; font-weight:700; letter-spacing:1.5px;
+    color:rgba(255,255,255,.2); text-transform:uppercase;
+  }
+
+  /* ── Grid ── */
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+  .g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+
+  /* ── Highlight ── */
+  .hl {
+    border-left:4px solid var(--accent); background:var(--accent-bg);
+    border-radius:0 10px 10px 0; padding:14px 18px; margin:12px 0;
+    font-size:14px; color:var(--ink-mid); line-height:1.6;
+  }
+  .hl.vi { border-color:var(--violet); background:var(--violet-bg); }
+  .hl.am { border-color:var(--amber);  background:var(--amber-bg);  }
+  .hl.rs { border-color:var(--rose);   background:var(--rose-bg);   }
+  .hl.sk { border-color:var(--sky);    background:var(--sky-bg);    }
+
+  /* ── Split divider ── */
+  .vline { width:1px; background:var(--border); flex-shrink:0; }
+
+  /* ── Stat ── */
+  .stat { text-align:center; }
+  .stat-n { font-family:'Fraunces',serif; font-size:48px; color:var(--accent); line-height:1; }
+  .stat-l { font-size:12px; color:var(--muted); font-weight:500; margin-top:5px; }
+
+  /* ── Check list ── */
+  .cklist { display:flex; flex-direction:column; gap:11px; }
+  .cki { display:flex; align-items:flex-start; gap:11px; }
+  .cki-icon {
+    width:22px; height:22px; border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; flex-shrink:0; margin-top:1px;
+  }
+  .cki-t { font-size:14.5px; color:var(--ink-soft); line-height:1.5; }
+  .cki-t strong { color:var(--ink); }
+
+  /* ── Pipeline steps ── */
+  .pipe { display:flex; align-items:stretch; gap:0; }
+  .pipe-step {
+    flex:1; border-radius:10px; padding:14px 16px; text-align:center;
+    position:relative;
+  }
+  .pipe-arrow {
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; color:var(--muted); padding:0 4px; flex-shrink:0;
+  }
+  .pipe-num {
+    font-family:'Fraunces',serif; font-size:22px; font-weight:700; line-height:1;
+  }
+  .pipe-label { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-top:4px; }
+  .pipe-desc { font-size:11px; color:var(--ink-soft); margin-top:3px; line-height:1.4; }
+
+  /* ── Data table visual ── */
+  .dtable { border-radius:10px; overflow:hidden; border:1.5px solid var(--border); }
+  .dtable-head { display:flex; background:var(--ink); }
+  .dtable-row { display:flex; border-top:1px solid var(--border); }
+  .dtable-row:nth-child(even) { background:var(--snow); }
+  .dtable-cell {
+    flex:1; padding:9px 12px; font-family:'JetBrains Mono',monospace;
+    font-size:11.5px; color:var(--ink-mid);
+  }
+  .dtable-head .dtable-cell { color:rgba(255,255,255,.8); font-size:10.5px; font-weight:700; letter-spacing:.8px; }
+  .dtable-cell.miss { color:var(--rose); background:var(--rose-bg); font-weight:700; }
+  .dtable-cell.ok   { color:var(--accent-dark); }
+  .dtable-cell.warn { color:var(--amber); background:var(--amber-bg); }
+
+  /* ── Badge row ── */
+  .badge-row { display:flex; flex-wrap:wrap; gap:8px; }
+
+  /* ── Cover panel ── */
+  .cover-panel-left { flex:1; padding:52px; display:flex; flex-direction:column; justify-content:center; }
+  .cover-panel-right {
+    width:300px; background:var(--ink); flex-shrink:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:36px; position:relative; overflow:hidden;
+  }
+  .cover-panel-right::before {
+    content:''; position:absolute;
+    width:280px; height:280px; border-radius:50%;
+    background:rgba(13,158,110,.08); top:-60px; right:-80px;
+  }
+  .cover-panel-right::after {
+    content:''; position:absolute;
+    width:180px; height:180px; border-radius:50%;
+    background:rgba(91,33,182,.12); bottom:-40px; left:-40px;
+  }
+
+  .speaker-card {
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+    border-radius:14px; padding:22px; text-align:center; z-index:1; width:100%;
+    backdrop-filter:blur(10px); margin-top:16px;
+  }
+  .speaker-card-label { color:rgba(255,255,255,.45); font-size:10px; text-transform:uppercase; letter-spacing:2px; margin-bottom:8px; }
+  .speaker-card-val { color:white; font-size:16px; font-weight:700; }
+  .speaker-card-sub { color:rgba(255,255,255,.55); font-size:12px; margin-top:4px; }
+
+  .hs-logo {
+    font-family:'Fraunces',serif; font-size:22px; color:var(--accent);
+    text-align:center; margin-bottom:8px; z-index:1;
+  }
+  .hs-sub { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.4); text-align:center; margin-bottom:28px; z-index:1; }
+
+  /* ── Profile ── */
+  .prof-avatar {
+    width:90px; height:90px; border-radius:18px;
+    background:linear-gradient(135deg,var(--accent),var(--violet));
+    display:flex; align-items:center; justify-content:center;
+    font-size:38px; margin-bottom:16px; flex-shrink:0;
+  }
+
+  /* ── Video split box ── */
+  .vsplit-box {
+    border-radius:12px; padding:20px 24px; flex:1;
+  }
+  .vsplit-box.v1 { background:var(--accent-bg); border:2px solid var(--accent-mid); }
+  .vsplit-box.v2 { background:var(--violet-bg); border:2px solid var(--violet-mid); }
+  .vsplit-box.v3 { background:var(--amber-bg);  border:2px solid var(--amber-mid);  }
+  .vsplit-header { font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:4px; }
+  .vsplit-title { font-family:'Fraunces',serif; font-size:20px; margin-bottom:12px; }
+  .vsplit-dur { font-size:12px; font-weight:600; margin-bottom:14px; }
+
+  /* ── Comparison table ── */
+  .comp-row { display:flex; gap:12px; margin-bottom:10px; align-items:center; }
+  .comp-bad {
+    flex:1; background:var(--rose-bg); border:1.5px solid var(--rose-mid);
+    border-radius:8px; padding:12px 16px; font-size:13px; color:var(--rose);
+  }
+  .comp-good {
+    flex:1; background:var(--accent-bg); border:1.5px solid var(--accent-mid);
+    border-radius:8px; padding:12px 16px; font-size:13px; color:var(--accent-dark);
+  }
+  .comp-arrow { font-size:20px; color:var(--muted); flex-shrink:0; }
+
+  /* ── 2-col arr grid ── */
+  .arr2d { display:flex; flex-direction:column; gap:4px; }
+  .arr2d-row { display:flex; gap:4px; }
+  .arr2d-cell {
+    width:52px; height:38px; border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;
+    border:1.5px solid;
+  }
+
+  /* ── Nav ── */
+  .nav {
+    position:fixed; bottom:26px; right:32px;
+    display:flex; align-items:center; gap:10px; z-index:100;
+  }
+  .nav-btn {
+    width:42px; height:42px; border-radius:50%;
+    background:rgba(11,22,18,.15); border:1.5px solid rgba(11,22,18,.3);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:17px; color:var(--ink);
+    backdrop-filter:blur(8px); transition:all .2s;
+  }
+  .nav-btn:hover { background:var(--accent); border-color:var(--accent); color:white; transform:scale(1.08); }
+
+  .hint { position:fixed; bottom:34px; left:50%; transform:translateX(-50%); font-size:11px; color:rgba(255,255,255,.3); font-family:'Plus Jakarta Sans'; }
+
+  /* ── Fade up ── */
+  @keyframes fu { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+  .slide.active .an { animation:fu .45s ease both; }
+  .slide.active .an:nth-child(1) { animation-delay:.04s; }
+  .slide.active .an:nth-child(2) { animation-delay:.13s; }
+  .slide.active .an:nth-child(3) { animation-delay:.22s; }
+  .slide.active .an:nth-child(4) { animation-delay:.30s; }
+  .slide.active .an:nth-child(5) { animation-delay:.37s; }
+  .slide.active .an:nth-child(6) { animation-delay:.43s; }
+  .slide.active .an { opacity:0; }
+
+  .sp { height:14px; }
+  code { font-family:'JetBrains Mono',monospace; background:var(--paper); padding:2px 7px; border-radius:4px; font-size:12.5px; color:var(--accent-dark); }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ══ SLIDE 01 — COVER ══════════════════════════════════════════════ -->
+<div class="slide active">
+  <div class="hstrip">
+    <div class="hstrip-left">
+      <div class="module-badge">Module 4</div>
+      <div class="hstrip-title">Data Cleaning & Preprocessing</div>
+    </div>
+    <div class="hstrip-right">
+      <div class="video-tag v1">Video A</div>
+      <div class="video-tag v2">Video B</div>
+      <div class="video-tag v3">Video C</div>
+      <div class="slide-num">01 / 18</div>
+    </div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:5.5%"></div></div>
+  <div class="body split no-pad">
+    <div class="cover-panel-left">
+      <div class="eyebrow an">Module 4 of 7 · Data Science Fundamentals</div>
+      <h1 class="cover-title an">Data Cleaning —<br>Where <em>Real</em><br>Data Science Lives</h1>
+      <p class="lead an">Messy data, missing values, outliers, wrong dtypes, and inconsistent formats — this is what 80% of a data scientist's job looks like. Master cleaning and you master the craft.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px" class="an">
+        <div class="chip ac">🕳️ Missing Values</div>
+        <div class="chip vi">🔢 Type Conversion</div>
+        <div class="chip am">📏 Outlier Detection</div>
+        <div class="chip sk">⚖️ Scaling & Encoding</div>
+        <div class="chip rs">🔗 Duplicate Handling</div>
+      </div>
+      <div style="margin-top:28px;padding-top:22px;border-top:1px solid var(--border);display:flex;gap:28px" class="an">
+        <div class="stat"><div class="stat-n">3</div><div class="stat-l">Videos</div></div>
+        <div class="stat"><div class="stat-n">80</div><div class="stat-l">Minutes Total</div></div>
+        <div class="stat"><div class="stat-n">10</div><div class="stat-l">Core Concepts</div></div>
+        <div class="stat"><div class="stat-n">80%</div><div class="stat-l">of a DS Job</div></div>
+      </div>
+    </div>
+    <div class="cover-panel-right">
+      <div class="hs-logo">⚡ HackSkill</div>
+      <div class="hs-sub">hackskill.in</div>
+      <div class="speaker-card">
+        <div class="speaker-card-label">Speaker</div>
+        <div class="speaker-card-val">Aditya Srivastava</div>
+        <div class="speaker-card-sub">Founder, HackSkill<br>Oracle Certified Cloud Associate</div>
+      </div>
+      <div class="speaker-card" style="margin-top:10px">
+        <div class="speaker-card-label">Workshop</div>
+        <div class="speaker-card-val">23 Mar – 7 Apr</div>
+        <div class="speaker-card-sub">Free · Self-Paced · Certified</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 02 — VIDEO SPLIT ════════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Video Split Strategy</div></div>
+    <div class="hstrip-right"><div class="slide-num">02 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:11%"></div></div>
+  <div class="body">
+    <div class="eyebrow an">Production Decision</div>
+    <h2 class="sec an">Split into <em>3 Videos</em> — Here's Why</h2>
+    <div style="display:flex;gap:16px;margin-bottom:18px" class="an">
+      <div class="vsplit-box v1" style="flex:1">
+        <div class="vsplit-header" style="color:var(--accent)">📹 Video A — The Messy Data Problem</div>
+        <div class="vsplit-title" style="color:var(--accent-dark)">Missing Values & Duplicates</div>
+        <div class="vsplit-dur" style="color:var(--accent)">⏱ ~25 minutes</div>
+        <div style="font-size:13px;color:var(--ink-soft);line-height:1.9">
+          ✦ Why clean data matters<br>
+          ✦ Detecting missing values (isnull, info)<br>
+          ✦ Dropping vs. filling strategies<br>
+          ✦ fillna, dropna, interpolate<br>
+          ✦ Finding & removing duplicates<br>
+          ✦ Live Colab demo + exercise
+        </div>
+      </div>
+      <div class="vsplit-box v2" style="flex:1">
+        <div class="vsplit-header" style="color:var(--violet)">📹 Video B — Types, Formats & Outliers</div>
+        <div class="vsplit-title" style="color:var(--violet)">dtype Fixes, Dates & Outliers</div>
+        <div class="vsplit-dur" style="color:var(--violet)">⏱ ~28 minutes</div>
+        <div style="font-size:13px;color:var(--ink-soft);line-height:1.9">
+          ✦ Wrong dtype problems<br>
+          ✦ astype, pd.to_numeric, pd.to_datetime<br>
+          ✦ String cleaning: strip, replace, lower<br>
+          ✦ IQR method for outlier detection<br>
+          ✦ Z-score outlier removal<br>
+          ✦ Colab demo + exercise
+        </div>
+      </div>
+      <div class="vsplit-box v3" style="flex:1">
+        <div class="vsplit-header" style="color:var(--amber)">📹 Video C — Preprocessing for ML</div>
+        <div class="vsplit-title" style="color:var(--amber)">Scaling, Encoding & Pipelines</div>
+        <div class="vsplit-dur" style="color:var(--amber)">⏱ ~27 minutes</div>
+        <div style="font-size:13px;color:var(--ink-soft);line-height:1.9">
+          ✦ Why ML needs scaled data<br>
+          ✦ MinMaxScaler & StandardScaler<br>
+          ✦ Label Encoding vs. One-Hot<br>
+          ✦ pd.get_dummies in practice<br>
+          ✦ Full preprocessing pipeline<br>
+          ✦ Mini-project: Titanic cleaner
+        </div>
+      </div>
+    </div>
+    <div class="hl an">
+      <strong>Why 3 videos?</strong> Data cleaning has 3 completely distinct skill layers — handling missing/duplicate data, fixing type and format problems, and transforming data for ML. Merging them into one video creates cognitive overload. Three focused videos let learners pause, practice each layer, and come back for the next — the ideal teaching rhythm.
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 03 — WHY CLEANING MATTERS ═══════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Why Data Cleaning Matters</div></div>
+    <div class="hstrip-right"><div class="video-tag v1">Video A · 0:00</div><div class="slide-num">03 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:16.5%"></div></div>
+  <div class="body">
+    <div class="eyebrow an">The Real World</div>
+    <h2 class="sec an">Raw data is <em>always</em> broken — here's the proof</h2>
+    <div class="g2 an" style="gap:18px;margin-bottom:16px">
+      <div>
+        <div class="card-label" style="color:var(--rose);margin-bottom:10px">❌ Raw Titanic Dataset (typical)</div>
+        <div class="dtable">
+          <div class="dtable-head">
+            <div class="dtable-cell">Name</div>
+            <div class="dtable-cell">Age</div>
+            <div class="dtable-cell">Cabin</div>
+            <div class="dtable-cell">Fare</div>
+            <div class="dtable-cell">Embarked</div>
+          </div>
+          <div class="dtable-row">
+            <div class="dtable-cell ok">Braund, Mr.</div>
+            <div class="dtable-cell ok">22</div>
+            <div class="dtable-cell miss">NaN</div>
+            <div class="dtable-cell ok">7.25</div>
+            <div class="dtable-cell ok">S</div>
+          </div>
+          <div class="dtable-row">
+            <div class="dtable-cell ok">Cumings, Mrs.</div>
+            <div class="dtable-cell ok">38</div>
+            <div class="dtable-cell ok">C85</div>
+            <div class="dtable-cell ok">71.28</div>
+            <div class="dtable-cell miss">NaN</div>
+          </div>
+          <div class="dtable-row">
+            <div class="dtable-cell ok">Heikkinen, Miss.</div>
+            <div class="dtable-cell miss">NaN</div>
+            <div class="dtable-cell miss">NaN</div>
+            <div class="dtable-cell ok">7.92</div>
+            <div class="dtable-cell ok">S</div>
+          </div>
+          <div class="dtable-row">
+            <div class="dtable-cell ok">Allen, Mr.</div>
+            <div class="dtable-cell ok">35</div>
+            <div class="dtable-cell miss">NaN</div>
+            <div class="dtable-cell warn">0</div>
+            <div class="dtable-cell ok">S</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="border-color:var(--rose-mid);background:var(--rose-bg)">
+          <div class="card-label" style="color:var(--rose)">😱 The Ugly Truth About Real Data</div>
+          <div class="body-t" style="margin-top:4px;font-size:13px;line-height:1.8">
+            The Titanic dataset — one of the <em>cleanest</em> public datasets — still has:<br><br>
+            • <strong>177 missing Age values</strong> (20%)<br>
+            • <strong>687 missing Cabin values</strong> (77%!)<br>
+            • <strong>2 missing Embarked values</strong><br>
+            • Fare = 0 (suspicious outlier)<br>
+            • Mixed string/numeric types
+          </div>
+        </div>
+        <div class="hl" style="margin:0"><strong>Industry fact:</strong> Data scientists spend 60–80% of their time cleaning and preparing data. Not modeling. Not visualising. Cleaning.</div>
+      </div>
+    </div>
+    <div class="g3 an" style="gap:12px">
+      <div class="card"><div class="card-label" style="color:var(--accent)">🔮 Garbage In, Garbage Out</div><div class="body-t" style="font-size:13px">A model trained on dirty data will learn the dirt. Missing = 0? Your ML model thinks those passengers paid nothing.</div></div>
+      <div class="card"><div class="card-label" style="color:var(--violet)">⚠️ Crashes Silently</div><div class="body-t" style="font-size:13px">Scikit-learn will throw a ValueError if it sees NaN. Pandas will produce NaN for every operation on a NaN column.</div></div>
+      <div class="card"><div class="card-label" style="color:var(--amber)">📊 Misleading Statistics</div><div class="body-t" style="font-size:13px">One outlier (fare=512 vs avg=32) can drag your mean up 40%. Medians and IQR exist because of this problem.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 04 — DETECTING MISSING VALUES ═══════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Detecting Missing Values</div></div>
+    <div class="hstrip-right"><div class="video-tag v1">Video A · 4:00</div><div class="slide-num">04 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:22%"></div></div>
+  <div class="body">
+    <div class="eyebrow an">Step 1 — Diagnose First</div>
+    <h2 class="sec an">Always <em>audit</em> your data before touching it</h2>
+    <div class="g2 an" style="gap:18px;margin-bottom:14px">
+      <div>
+        <div class="hl" style="margin-bottom:12px"><strong>The 5-Command Audit</strong> — run these before anything else</div>
+        <div class="code" style="font-size:12px">
+          <span class="code-label">Python · Colab</span>
+          <span class="kw">import</span> pandas <span class="kw">as</span> pd<br>
+          df = pd.<span class="fn">read_csv</span>(<span class="st">'titanic.csv'</span>)<br><br>
+          <span class="cm"># 1. Quick shape overview</span><br>
+          df.<span class="fn">shape</span>             <span class="cm"># (891, 12)</span><br><br>
+          <span class="cm"># 2. dtypes + non-null counts</span><br>
+          df.<span class="fn">info</span>()<br><br>
+          <span class="cm"># 3. Count nulls per column</span><br>
+          df.<span class="fn">isnull</span>().<span class="fn">sum</span>()<br><br>
+          <span class="cm"># 4. Null percentage (more useful)</span><br>
+          (df.<span class="fn">isnull</span>().<span class="fn">sum</span>() / <span class="fn">len</span>(df) * <span class="nm">100</span>).<span class="fn">round</span>(<span class="nm">1</span>)<br><br>
+          <span class="cm"># 5. Statistical summary</span><br>
+          df.<span class="fn">describe</span>()        <span class="cm"># catch zeros, huge ranges</span>
+        </div>
+      </div>
+      <div>
+        <div class="hl vi" style="margin-bottom:12px"><strong>Reading the output</strong> — what to look for</div>
+        <div class="code" style="font-size:12px">
+          <span class="code-label">Output Example</span>
+          <span class="cm"># df.isnull().sum() output:</span><br>
+          <span class="out">PassengerId      0</span><br>
+          <span class="out">Survived         0</span><br>
+          <span class="out">Pclass           0</span><br>
+          <span class="err">Age            177  ← needs attention</span><br>
+          <span class="out">SibSp            0</span><br>
+          <span class="out">Parch            0</span><br>
+          <span class="out">Fare             0</span><br>
+          <span class="err">Cabin          687  ← 77%! probably drop</span><br>
+          <span class="err">Embarked         2  ← easy to fill</span><br><br>
+          <span class="cm"># Heatmap visual (after Seaborn module):</span><br>
+          <span class="kw">import</span> seaborn <span class="kw">as</span> sns<br>
+          sns.<span class="fn">heatmap</span>(df.<span class="fn">isnull</span>(), cbar=<span class="kw">False</span>)
+        </div>
+      </div>
+    </div>
+    <div class="hl am an"><strong>Decision Rule:</strong> If a column has &gt;50% missing values, dropping the column is usually better than filling. Filling 77% of a column invents data that wasn't there — that's dishonest and harmful.</div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 05 — HANDLING MISSING VALUES ════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Handling Missing Values</div></div>
+    <div class="hstrip-right"><div class="video-tag v1">Video A · 9:00</div><div class="slide-num">05 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:27.5%"></div></div>
+  <div class="body">
+    <div class="eyebrow an">Step 2 — Fill or Drop</div>
+    <h2 class="sec an">3 strategies for <em>missing values</em> — choose wisely</h2>
+    <div class="g3 an" style="gap:14px;margin-bottom:14px">
+      <div class="card" style="border-color:var(--rose-mid)">
+        <div class="card-label" style="color:var(--rose)">🗑️ Strategy 1: Drop</div>
+        <div class="code" style="font-size:11.5px;margin-top:8px">
+          <span class="cm"># Drop rows with ANY null</span><br>
+          df.<span class="fn">dropna</span>()<br><br>
+          <span class="cm"># Drop only if ALL null</span><br>
+          df.<span class="fn">dropna</span>(how=<span class="st">'all'</span>)<br><br>
+          <span class="cm"># Drop column > 50% null</span><br>
+          df.<span class="fn">drop</span>(<span class="st">'Cabin'</span>, axis=<span class="nm">1</span>)<br><br>
+          <span class="cm"># Drop if < 500 non-nulls</span><br>
+          df.<span class="fn">dropna</span>(thresh=<span class="nm">500</span>, axis=<span class="nm">1</span>)
+        </div>
+        <div style="font-size:11.5px;color:var(--rose);margin-top:8px">⚠️ Use when: column is mostly NaN, or losing rows is acceptable</div>
+      </div>
+      <div class="card" style="border-color:var(--accent-mid)">
+        <div class="card-label" style="color:var(--accent)">🪣 Strategy 2: Fill (fillna)</div>
+        <div class="code" style="font-size:11.5px;margin-top:8px">
+          <span class="cm"># Fill numeric with mean</span><br>
+          df[<span class="st">'Age'</span>].<span class="fn">fillna</span>(df[<span class="st">'Age'</span>].<span class="fn">mean</span>())<br><br>
+          <span class="cm"># Fill with median (better!)</span><br>
+          df[<span class="st">'Age'</span>].<span class="fn">fillna</span>(df[<span class="st">'Age'</span>].<span class="fn">median</span>())<br><br>
+          <span class="cm"># Fill categorical with mode</span><br>
+          df[<span class="st">'Embarked'</span>].<span class="fn">fillna</span>(<br>
+          &nbsp;&nbsp;df[<span class="st">'Embarked'</span>].<span class="fn">mode</span>()[<span class="nm">0</span>])<br><br>
+          <span class="cm"># Fill with forward value</span><br>
+          df.<span class="fn">fillna</span>(method=<span class="st">'ffill'</span>)
+        </div>
+        <div style="font-size:11.5px;color:var(--accent-dark);margin-top:8px">✅ Use when: &lt;30% missing, numerical or categorical</div>
+      </div>
+      <div class="card" style="border-color:var(--violet-mid)">
+        <div class="card-label" style="color:var(--violet)">📈 Strategy 3: Interpolate</div>
+        <div class="code" style="font-size:11.5px;margin-top:8px">
+          <span class="cm"># Linear interpolation</span><br>
+          df[<span class="st">'Temp'</span>].<span class="fn">interpolate</span>()<br><br>
+          <span class="cm"># Polynomial (for curves)</span><br>
+          df[<span class="st">'Sales'</span>].<span class="fn">interpolate</span>(<br>
+          &nbsp;&nbsp;method=<span class="st">'polynomial'</span>, order=<span class="nm">2</span>)<br><br>
+          <span class="cm"># Time-series friendly</span><br>
+          df.<span class="fn">interpolate</span>(<br>
+          &nbsp;&nbsp;method=<span class="st">'time'</span>)
+        </div>
+        <div style="font-size:11.5px;color:var(--violet);margin-top:8px">🕒 Use when: time-series data with sequential pattern</div>
+      </div>
+    </div>
+    <div class="hl an"><strong>Mean vs. Median for filling:</strong> Always prefer <code>median</code> for skewed numerical data. Median is not affected by outliers — if Titanic fares have one billionaire paying £500, the mean gets distorted but the median stays honest.</div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 06 — DUPLICATES ══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Duplicate Rows</div></div>
+    <div class="hstrip-right"><div class="video-tag v1">Video A · 16:00</div><div class="slide-num">06 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:33%"></div></div>
+  <div class="body split">
+    <div style="flex:1">
+      <div class="eyebrow an">Silent Data Poison</div>
+      <h2 class="sec an">Duplicates <em>inflate metrics</em> without warning</h2>
+      <p class="body-t an" style="margin-bottom:16px">Duplicate rows don't cause errors — they just make your results wrong. One duplicated row doubles that record's weight in every aggregate, correlation, and model.</p>
+      <div class="code an" style="font-size:12.5px;margin-bottom:14px">
+        <span class="code-label">Python · Colab</span>
+        <span class="cm"># Check: how many duplicates exist?</span><br>
+        df.<span class="fn">duplicated</span>().<span class="fn">sum</span>()           <span class="cm"># total count</span><br><br>
+        <span class="cm"># See the actual duplicate rows</span><br>
+        df[df.<span class="fn">duplicated</span>()]<br><br>
+        <span class="cm"># Remove duplicates (keep first occurrence)</span><br>
+        df = df.<span class="fn">drop_duplicates</span>()<br><br>
+        <span class="cm"># Duplicates by specific columns only</span><br>
+        df.<span class="fn">drop_duplicates</span>(subset=[<span class="st">'Name'</span>,<span class="st">'Age'</span>])<br><br>
+        <span class="cm"># Keep last occurrence instead</span><br>
+        df.<span class="fn">drop_duplicates</span>(keep=<span class="st">'last'</span>)
+      </div>
+      <div class="hl an" style="margin:0"><strong>Always reset the index</strong> after dropping rows:<br><code>df = df.drop_duplicates().reset_index(drop=True)</code><br>Otherwise your index will have gaps like [0,1,5,7...] which causes bugs later.</div>
+    </div>
+    <div style="width:260px;display:flex;flex-direction:column;justify-content:center;gap:14px" class="an">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Before drop_duplicates</div>
+      <div class="dtable">
+        <div class="dtable-head">
+          <div class="dtable-cell">ID</div>
+          <div class="dtable-cell">Name</div>
+          <div class="dtable-cell">Score</div>
+        </div>
+        <div class="dtable-row"><div class="dtable-cell ok">1</div><div class="dtable-cell ok">Rahul</div><div class="dtable-cell ok">88</div></div>
+        <div class="dtable-row" style="background:#fff1f2"><div class="dtable-cell" style="color:var(--rose)">2</div><div class="dtable-cell" style="color:var(--rose)">Priya</div><div class="dtable-cell" style="color:var(--rose)">92</div></div>
+        <div class="dtable-row"><div class="dtable-cell ok">3</div><div class="dtable-cell ok">Ankit</div><div class="dtable-cell ok">75</div></div>
+        <div class="dtable-row" style="background:#fff1f2"><div class="dtable-cell" style="color:var(--rose)">2</div><div class="dtable-cell" style="color:var(--rose)">Priya ← DUP</div><div class="dtable-cell" style="color:var(--rose)">92</div></div>
+      </div>
+      <div style="text-align:center;font-size:22px;color:var(--accent)">↓ drop_duplicates()</div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">After (3 clean rows)</div>
+      <div class="dtable">
+        <div class="dtable-head">
+          <div class="dtable-cell">ID</div>
+          <div class="dtable-cell">Name</div>
+          <div class="dtable-cell">Score</div>
+        </div>
+        <div class="dtable-row"><div class="dtable-cell ok">1</div><div class="dtable-cell ok">Rahul</div><div class="dtable-cell ok">88</div></div>
+        <div class="dtable-row"><div class="dtable-cell ok">2</div><div class="dtable-cell ok">Priya</div><div class="dtable-cell ok">92</div></div>
+        <div class="dtable-row"><div class="dtable-cell ok">3</div><div class="dtable-cell ok">Ankit</div><div class="dtable-cell ok">75</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 07 — COLAB DEMO A ═══════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Live Demo — Video A</div></div>
+    <div class="hstrip-right"><div class="video-tag v1">Video A · Switch to Colab</div><div class="slide-num">07 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:38.5%"></div></div>
+  <div class="body center">
+    <div style="max-width:560px">
+      <div style="font-size:60px;margin-bottom:20px" class="an">💻</div>
+      <div class="eyebrow an" style="justify-content:center">Switching to Google Colab</div>
+      <h2 class="sec an" style="text-align:center">Live <em>Coding Demo</em> — Video A</h2>
+      <p class="lead an" style="text-align:center;max-width:480px;margin:0 auto 24px">We now open the Titanic CSV in Colab and work through the full audit → detect → handle workflow from scratch. Every command is typed live — no copy-paste.</p>
+      <div class="g2 an" style="gap:10px;max-width:480px;margin:0 auto">
+        <div class="chip ac" style="justify-content:center;padding:12px">🔍 isnull audit</div>
+        <div class="chip vi" style="justify-content:center;padding:12px">🗑️ dropna on Cabin</div>
+        <div class="chip am" style="justify-content:center;padding:12px">🪣 fillna Age median</div>
+        <div class="chip sk" style="justify-content:center;padding:12px">🔗 drop_duplicates</div>
+      </div>
+      <div class="hl an" style="margin-top:22px;max-width:480px;margin-left:auto;margin-right:auto">
+        <strong>Video A Exercise:</strong> Load any CSV from Kaggle. Write a function <code>audit_df(df)</code> that prints shape, null counts, null %, and duplicate count. Apply all three missing-value strategies and compare the resulting shapes.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 08 — WRONG DTYPES ═══════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Wrong Data Types</div></div>
+    <div class="hstrip-right"><div class="video-tag v2">Video B · 0:00</div><div class="slide-num">08 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:44%"></div></div>
+  <div class="body">
+    <div class="eyebrow an">The Hidden Bug</div>
+    <h2 class="sec vi">Wrong dtypes — <em>silent failures</em> that corrupt analysis</h2>
+    <div class="g2 an" style="gap:18px;margin-bottom:14px">
+      <div>
+        <div class="comp-row">
+          <div class="comp-bad"><strong>Age stored as "object"</strong><br><code>df['Age'].mean()</code> → TypeError</div>
+          <div class="comp-arrow">→</div>
+          <div class="comp-good"><strong>Age as float64</strong><br><code>df['Age'].mean()</code> → 29.7 ✓</div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-bad"><strong>Date as string</strong><br>"2024-01-15" — can't subtract</div>
+          <div class="comp-arrow">→</div>
+          <div class="comp-good"><strong>Date as datetime64</strong><br><code>df['Date'].dt.year</code> → 2024 ✓</div>
+        </div>
+        <div class="comp-row" style="margin-bottom:0">
+          <div class="comp-bad"><strong>Price as "₹1,200"</strong><br>String — math impossible</div>
+          <div class="comp-arrow">→</div>
+          <div class="comp-good"><strong>Price as float</strong><br><code>df['Price'].sum()</code> → 1200.0 ✓</div>
+        </div>
+      </div>
+      <div>
+        <div class="code" style="font-size:12px">
+          <span class="code-label">Python · Colab</span>
+          <span class="cm"># Check all dtypes first</span><br>
+          df.<span class="fn">dtypes</span><br><br>
+          <span class="cm"># Convert numeric (errors='coerce' → NaN)</span><br>
+          df[<span class="st">'Age'</span>] = pd.<span class="fn">to_numeric</span>(df[<span class="st">'Age'</span>],<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;errors=<span class="st">'coerce'</span>)<br><br>
+          <span class="cm"># Convert date strings to datetime</span><br>
+          df[<span class="st">'Date'</span>] = pd.<span class="fn">to_datetime</span>(df[<span class="st">'Date'</span>])<br>
+          df[<span class="st">'Year'</span>]  = df[<span class="st">'Date'</span>].dt.year<br>
+          df[<span class="st">'Month'</span>] = df[<span class="st">'Date'</span>].dt.month<br><br>
+          <span class="cm"># Strip currency symbols and convert</span><br>
+          df[<span class="st">'Price'</span>] = (df[<span class="st">'Price'</span>]<br>
+          &nbsp;&nbsp;.<span class="fn">str</span>.<span class="fn">replace</span>(<span class="st">'₹'</span>, <span class="st">''</span>)<br>
+          &nbsp;&nbsp;.<span class="fn">str</span>.<span class="fn">replace</span>(<span class="st">','</span>, <span class="st">''</span>)<br>
+          &nbsp;&nbsp;.<span class="fn">astype</span>(<span class="op">float</span>))
+        </div>
+      </div>
+    </div>
+    <div class="hl vi an"><strong>errors='coerce'</strong> is your best friend: instead of crashing when it finds a non-numeric string like "N/A" or "unknown", it silently converts it to NaN. Then you can handle those NaNs with your fillna strategy from Video A.</div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 09 — STRING CLEANING ════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">String Cleaning</div></div>
+    <div class="hstrip-right"><div class="video-tag v2">Video B · 9:00</div><div class="slide-num">09 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:49.5%"></div></div>
+  <div class="body split">
+    <div style="flex:1">
+      <div class="eyebrow an">Text is Messy</div>
+      <h2 class="sec vi">String cleaning with <em>pandas .str accessor</em></h2>
+      <div class="code an" style="font-size:12px;margin-bottom:14px">
+        <span class="code-label">Python · Colab</span>
+        <span class="cm"># Common string cleaning operations</span><br>
+        df[<span class="st">'City'</span>] = df[<span class="st">'City'</span>].<span class="fn">str</span>.<span class="fn">strip</span>()        <span class="cm"># remove spaces</span><br>
+        df[<span class="st">'City'</span>] = df[<span class="st">'City'</span>].<span class="fn">str</span>.<span class="fn">lower</span>()        <span class="cm"># standardise case</span><br>
+        df[<span class="st">'City'</span>] = df[<span class="st">'City'</span>].<span class="fn">str</span>.<span class="fn">title</span>()        <span class="cm"># Title Case</span><br><br>
+        <span class="cm"># Replace specific values</span><br>
+        df[<span class="st">'Gender'</span>].<span class="fn">replace</span>({<span class="st">'M'</span>:<span class="st">'Male'</span>, <span class="st">'F'</span>:<span class="st">'Female'</span>})<br><br>
+        <span class="cm"># Extract patterns with regex</span><br>
+        df[<span class="st">'Phone'</span>].<span class="fn">str</span>.<span class="fn">extract</span>(<span class="st">r'(\d{10})'</span>)<br><br>
+        <span class="cm"># Check for substring</span><br>
+        df[df[<span class="st">'Name'</span>].<span class="fn">str</span>.<span class="fn">contains</span>(<span class="st">'Dr.'</span>)]<br><br>
+        <span class="cm"># Count unique values — spot inconsistencies</span><br>
+        df[<span class="st">'City'</span>].<span class="fn">value_counts</span>()<br>
+        <span class="cm"># Might show: "mumbai", "Mumbai", "MUMBAI" as 3 different cities!</span>
+      </div>
+      <div class="hl vi an" style="margin:0"><strong>Always run .value_counts()</strong> on categorical string columns before analysis. It will expose typos, case mismatches, and spacing issues that would otherwise silently split one city into five different cities.</div>
+    </div>
+    <div style="width:240px;display:flex;flex-direction:column;gap:14px;justify-content:center" class="an">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Real Example — City column</div>
+      <div class="card" style="border-color:var(--rose-mid);background:var(--rose-bg)">
+        <div class="card-label" style="color:var(--rose)">❌ Before cleaning</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2;color:var(--rose)">
+          "mumbai"  → 45 rows<br>
+          "Mumbai"  → 38 rows<br>
+          "MUMBAI"  → 12 rows<br>
+          " Mumbai" → 9 rows<br>
+          "Mumabi"  → 2 rows
+        </div>
+        <div style="font-size:11px;color:var(--rose);margin-top:8px">= 5 separate groups 😱</div>
+      </div>
+      <div style="text-align:center;font-size:18px;color:var(--accent)">.str.strip().str.title()</div>
+      <div class="card" style="border-color:var(--accent-mid);background:var(--accent-bg)">
+        <div class="card-label" style="color:var(--accent)">✅ After cleaning</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2;color:var(--accent-dark)">
+          "Mumbai"  → 106 rows ✓
+        </div>
+        <div style="font-size:11px;color:var(--accent-dark);margin-top:8px">= 1 correct group ✓</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 10 — OUTLIERS ════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Outlier Detection & Treatment</div></div>
+    <div class="hstrip-right"><div class="video-tag v2">Video B · 16:00</div><div class="slide-num">10 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:55%"></div></div>
+  <div class="body">
+    <div class="eyebrow an">Taming Extremes</div>
+    <h2 class="sec vi">IQR & Z-Score — <em>two methods</em> to detect outliers</h2>
+    <div class="g2 an" style="gap:18px;margin-bottom:14px">
+      <div>
+        <div class="hl" style="margin-bottom:10px"><strong>Method 1: IQR (Interquartile Range)</strong> — robust, distribution-free</div>
+        <div class="code" style="font-size:12px">
+          <span class="cm"># IQR method — works on any distribution</span><br>
+          Q1 = df[<span class="st">'Fare'</span>].<span class="fn">quantile</span>(<span class="nm">0.25</span>)<br>
+          Q3 = df[<span class="st">'Fare'</span>].<span class="fn">quantile</span>(<span class="nm">0.75</span>)<br>
+          IQR = Q3 - Q1<br><br>
+          lower = Q1 - <span class="nm">1.5</span> * IQR<br>
+          upper = Q3 + <span class="nm">1.5</span> * IQR<br><br>
+          <span class="cm"># Filter outliers out</span><br>
+          df_clean = df[(df[<span class="st">'Fare'</span>] >= lower) &amp;<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(df[<span class="st">'Fare'</span>] &lt;= upper)]<br><br>
+          <span class="cm"># OR: cap instead of drop</span><br>
+          df[<span class="st">'Fare'</span>] = df[<span class="st">'Fare'</span>].<span class="fn">clip</span>(lower, upper)
+        </div>
+      </div>
+      <div>
+        <div class="hl vi" style="margin-bottom:10px"><strong>Method 2: Z-Score</strong> — best for normally distributed data</div>
+        <div class="code" style="font-size:12px">
+          <span class="kw">from</span> scipy <span class="kw">import</span> stats<br><br>
+          <span class="cm"># Calculate z-scores</span><br>
+          z = stats.<span class="fn">zscore</span>(df[<span class="st">'Age'</span>].<span class="fn">dropna</span>())<br><br>
+          <span class="cm"># Keep rows where |z| < 3 (within 3 std devs)</span><br>
+          df_clean = df[(abs(z) &lt; <span class="nm">3</span>)]<br><br>
+          <span class="cm"># Visualise to understand distribution</span><br>
+          <span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt<br>
+          plt.<span class="fn">boxplot</span>(df[<span class="st">'Fare'</span>].<span class="fn">dropna</span>())<br>
+          plt.<span class="fn">title</span>(<span class="st">'Fare Distribution — Outliers Visible'</span>)<br>
+          plt.<span class="fn">show</span>()
+        </div>
+      </div>
+    </div>
+    <div class="g2 an" style="gap:14px">
+      <div class="hl am" style="margin:0"><strong>Drop vs Cap:</strong> Dropping removes the row entirely — use this if the outlier is data entry error. Capping (<code>.clip()</code>) replaces extreme values with the boundary value — use when the data might be valid but extreme (e.g. a billionaire's income in a salary dataset).</div>
+      <div class="hl sk" style="margin:0"><strong>IQR vs Z-Score:</strong> Use IQR for skewed data (income, house prices). Use Z-Score for normally distributed data (height, weight, test scores). When in doubt, IQR is the safer default.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 11 — VIDEO B DEMO ════════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Live Demo — Video B</div></div>
+    <div class="hstrip-right"><div class="video-tag v2">Video B · Switch to Colab</div><div class="slide-num">11 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:60.5%"></div></div>
+  <div class="body center">
+    <div style="max-width:560px">
+      <div style="font-size:60px;margin-bottom:20px" class="an">💻</div>
+      <div class="eyebrow an" style="justify-content:center">Switching to Google Colab</div>
+      <h2 class="sec vi an" style="text-align:center">Live <em>Coding Demo</em> — Video B</h2>
+      <p class="lead an" style="text-align:center;max-width:480px;margin:0 auto 24px">We fix dtypes on a broken real-estate CSV — wrong price strings, date as text, gender inconsistencies, and outlier properties. Live fixes, visible before/after output.</p>
+      <div class="g3 an" style="gap:10px;max-width:480px;margin:0 auto">
+        <div class="chip vi" style="justify-content:center;padding:11px">🔢 dtype fixes</div>
+        <div class="chip ac" style="justify-content:center;padding:11px">📅 to_datetime</div>
+        <div class="chip am" style="justify-content:center;padding:11px">🧹 str.strip/lower</div>
+        <div class="chip rs" style="justify-content:center;padding:11px">📦 IQR outliers</div>
+        <div class="chip sk" style="justify-content:center;padding:11px">📊 Z-Score method</div>
+        <div class="chip sl" style="justify-content:center;padding:11px">📈 Boxplot visual</div>
+      </div>
+      <div class="hl vi an" style="margin-top:22px;max-width:480px;margin-left:auto;margin-right:auto">
+        <strong>Video B Exercise:</strong> Take a dataset with at least 5 columns. Convert all wrong dtypes. Clean all string columns. Find and handle outliers using both IQR and Z-Score methods. Compare how many rows each method removes.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 12 — SCALING ══════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Feature Scaling</div></div>
+    <div class="hstrip-right"><div class="video-tag v3">Video C · 0:00</div><div class="slide-num">12 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:66%"></div></div>
+  <div class="body">
+    <div class="eyebrow an">Preprocessing for ML</div>
+    <h2 class="sec am">Why ML models <em>break without scaling</em></h2>
+    <div class="g2 an" style="gap:18px;margin-bottom:14px">
+      <div>
+        <div class="hl rs" style="margin-bottom:12px"><strong>The Problem:</strong> Age is 0–80. Income is 0–500,000. Distance-based models (KNN, SVM) will almost entirely ignore Age because Income dominates the distance.</div>
+        <div class="code" style="font-size:12px">
+          <span class="code-label">MinMaxScaler — scales to [0,1]</span>
+          <span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> MinMaxScaler<br><br>
+          scaler = <span class="fn">MinMaxScaler</span>()<br>
+          df[[<span class="st">'Age'</span>, <span class="st">'Income'</span>]] = scaler.<span class="fn">fit_transform</span>(<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;df[[<span class="st">'Age'</span>, <span class="st">'Income'</span>]]<br>
+          )<br><br>
+          <span class="cm"># Age: 25 → 0.31  Income: 50000 → 0.10</span><br>
+          <span class="cm"># Now both are on the same scale ✓</span><br><br>
+          <span class="cm"># Formula: (X - X_min) / (X_max - X_min)</span>
+        </div>
+      </div>
+      <div>
+        <div class="hl am" style="margin-bottom:12px"><strong>StandardScaler</strong> transforms to mean=0, std=1 — better when data is normally distributed or when outliers exist.</div>
+        <div class="code" style="font-size:12px">
+          <span class="code-label">StandardScaler — mean=0, std=1</span>
+          <span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler<br><br>
+          scaler = <span class="fn">StandardScaler</span>()<br>
+          df[[<span class="st">'Age'</span>, <span class="st">'Income'</span>]] = scaler.<span class="fn">fit_transform</span>(<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;df[[<span class="st">'Age'</span>, <span class="st">'Income'</span>]]<br>
+          )<br><br>
+          <span class="cm"># Age: 25 → -0.83  Income: 50000 → 0.12</span><br>
+          <span class="cm"># Mean becomes 0, std becomes 1 ✓</span><br><br>
+          <span class="cm"># Formula: (X - mean) / std</span>
+        </div>
+      </div>
+    </div>
+    <div class="g2 an" style="gap:12px">
+      <div class="card"><div class="card-label" style="color:var(--amber)">⚡ When to use MinMaxScaler</div><div class="body-t" style="font-size:13px">Neural networks (pixels, bounded inputs). When you need values strictly in [0,1]. When distribution shape doesn't matter.</div></div>
+      <div class="card"><div class="card-label" style="color:var(--violet)">⚡ When to use StandardScaler</div><div class="body-t" style="font-size:13px">Most ML algorithms (SVM, KNN, Linear Regression). When your data is roughly bell-shaped. Default choice when unsure.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 13 — ENCODING ════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Categorical Encoding</div></div>
+    <div class="hstrip-right"><div class="video-tag v3">Video C · 8:00</div><div class="slide-num">13 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:71.5%"></div></div>
+  <div class="body">
+    <div class="eyebrow an">Numbers Only, Please</div>
+    <h2 class="sec am">ML models can't read strings — <em>encoding</em> translates categories to numbers</h2>
+    <div class="g2 an" style="gap:18px;margin-bottom:14px">
+      <div>
+        <div class="hl am" style="margin-bottom:10px"><strong>Label Encoding</strong> — assigns a number to each category. Best for ordinal data (Low=0, Medium=1, High=2).</div>
+        <div class="code" style="font-size:12px">
+          <span class="code-label">Label Encoding</span>
+          <span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> LabelEncoder<br><br>
+          le = <span class="fn">LabelEncoder</span>()<br>
+          df[<span class="st">'Gender_enc'</span>] = le.<span class="fn">fit_transform</span>(df[<span class="st">'Gender'</span>])<br><br>
+          <span class="cm"># Male   → 1</span><br>
+          <span class="cm"># Female → 0</span><br><br>
+          <span class="cm"># ⚠️ WARNING: for non-ordinal like City,</span><br>
+          <span class="cm"># this implies Mumbai(2) > Delhi(1) — wrong!</span><br>
+          <span class="cm"># Use One-Hot for non-ordinal categories.</span>
+        </div>
+      </div>
+      <div>
+        <div class="hl sk" style="margin-bottom:10px"><strong>One-Hot Encoding</strong> — creates a binary column for each category. Best for nominal data (cities, colours, categories).</div>
+        <div class="code" style="font-size:12px">
+          <span class="code-label">One-Hot Encoding</span>
+          <span class="cm"># pd.get_dummies — easiest approach</span><br>
+          df = pd.<span class="fn">get_dummies</span>(df, columns=[<span class="st">'City'</span>])<br><br>
+          <span class="cm"># Creates: City_Mumbai, City_Delhi, City_Pune</span><br>
+          <span class="cm"># Row with Mumbai → [1, 0, 0]</span><br>
+          <span class="cm"># Row with Delhi  → [0, 1, 0]</span><br><br>
+          <span class="cm"># drop_first=True removes one column</span><br>
+          <span class="cm"># to avoid multicollinearity in regression</span><br>
+          pd.<span class="fn">get_dummies</span>(df, columns=[<span class="st">'City'</span>], drop_first=<span class="kw">True</span>)
+        </div>
+      </div>
+    </div>
+    <div class="hl an"><strong>The Dummy Variable Trap:</strong> If you have 3 cities (Mumbai, Delhi, Pune) and create 3 binary columns, they're perfectly correlated — knowing Mumbai=0 and Delhi=0 tells you Pune=1. Always use <code>drop_first=True</code> in regression models to avoid this trap.</div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 14 — FULL PIPELINE ════════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">The Cleaning Pipeline</div></div>
+    <div class="hstrip-right"><div class="video-tag v3">Video C · 15:00</div><div class="slide-num">14 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:77%"></div></div>
+  <div class="body">
+    <div class="eyebrow an">Put It All Together</div>
+    <h2 class="sec am">The <em>complete 7-step</em> preprocessing pipeline</h2>
+    <div style="margin-bottom:16px" class="an">
+      <div class="pipe">
+        <div class="pipe-step" style="background:var(--accent-bg)"><div class="pipe-num" style="color:var(--accent)">1</div><div class="pipe-label" style="color:var(--accent)">Audit</div><div class="pipe-desc">shape, info, isnull, describe</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" style="background:var(--rose-bg)"><div class="pipe-num" style="color:var(--rose)">2</div><div class="pipe-label" style="color:var(--rose)">Nulls</div><div class="pipe-desc">drop / fill / interpolate</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" style="background:var(--violet-bg)"><div class="pipe-num" style="color:var(--violet)">3</div><div class="pipe-label" style="color:var(--violet)">Dupes</div><div class="pipe-desc">drop_duplicates + reset_index</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" style="background:var(--sky-bg)"><div class="pipe-num" style="color:var(--sky)">4</div><div class="pipe-label" style="color:var(--sky)">dtypes</div><div class="pipe-desc">to_numeric, to_datetime, astype</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" style="background:var(--amber-bg)"><div class="pipe-num" style="color:var(--amber)">5</div><div class="pipe-label" style="color:var(--amber)">Outliers</div><div class="pipe-desc">IQR clip or Z-score filter</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" style="background:var(--accent-bg)"><div class="pipe-num" style="color:var(--accent-dark)">6</div><div class="pipe-label" style="color:var(--accent-dark)">Scale</div><div class="pipe-desc">MinMax or Standard Scaler</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" style="background:var(--slate-bg)"><div class="pipe-num" style="color:var(--slate)">7</div><div class="pipe-label" style="color:var(--slate)">Encode</div><div class="pipe-desc">LabelEncoder / get_dummies</div></div>
+      </div>
+    </div>
+    <div class="code an" style="font-size:12px;margin-bottom:12px">
+      <span class="code-label">Complete Pipeline Template</span>
+      <span class="kw">def</span> <span class="fn">clean_df</span>(df):<br>
+      &nbsp;&nbsp;<span class="cm"># 1. Drop columns >50% null</span><br>
+      &nbsp;&nbsp;df = df.loc[:, df.<span class="fn">isnull</span>().<span class="fn">mean</span>() &lt; <span class="nm">0.5</span>]<br>
+      &nbsp;&nbsp;<span class="cm"># 2. Fill remaining nulls</span><br>
+      &nbsp;&nbsp;num_cols = df.<span class="fn">select_dtypes</span>(<span class="kw">include</span>=<span class="st">'number'</span>).columns<br>
+      &nbsp;&nbsp;df[num_cols] = df[num_cols].<span class="fn">fillna</span>(df[num_cols].<span class="fn">median</span>())<br>
+      &nbsp;&nbsp;<span class="cm"># 3. Remove duplicates</span><br>
+      &nbsp;&nbsp;df = df.<span class="fn">drop_duplicates</span>().<span class="fn">reset_index</span>(drop=<span class="kw">True</span>)<br>
+      &nbsp;&nbsp;<span class="cm"># 4. Fix dtypes — done before calling this function</span><br>
+      &nbsp;&nbsp;<span class="cm"># 5. Clip outliers via IQR</span><br>
+      &nbsp;&nbsp;<span class="kw">for</span> col <span class="kw">in</span> num_cols:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;Q1, Q3 = df[col].<span class="fn">quantile</span>([<span class="nm">0.25</span>,<span class="nm">0.75</span>])<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;df[col] = df[col].<span class="fn">clip</span>(Q1-<span class="nm">1.5</span>*(Q3-Q1), Q3+<span class="nm">1.5</span>*(Q3-Q1))<br>
+      &nbsp;&nbsp;<span class="kw">return</span> df
+    </div>
+    <div class="hl am an"><strong>Write reusable functions.</strong> Never hard-code column names in cleaning logic. A generic <code>clean_df()</code> function you can apply to any dataset will save you hours across every project you ever work on.</div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 15 — MINI PROJECT ════════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Mini Project — Titanic Cleaner</div></div>
+    <div class="hstrip-right"><div class="video-tag v3">Video C · 19:00</div><div class="slide-num">15 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:82.5%"></div></div>
+  <div class="body">
+    <div class="eyebrow an">Putting It All Together</div>
+    <h2 class="sec an">Mini Project: <em>Titanic Dataset — Full Cleaning Pipeline</em></h2>
+    <div class="code an" style="font-size:11.5px;margin-bottom:14px">
+      <span class="code-label">Python · Full Titanic Preprocessing</span>
+      df = pd.<span class="fn">read_csv</span>(<span class="st">'titanic.csv'</span>)<br><br>
+      <span class="cm"># ── STEP 1: Drop high-null columns ────────────────────────</span><br>
+      df.<span class="fn">drop</span>([<span class="st">'Cabin'</span>, <span class="st">'Ticket'</span>, <span class="st">'Name'</span>], axis=<span class="nm">1</span>, inplace=<span class="kw">True</span>)<br><br>
+      <span class="cm"># ── STEP 2: Fill remaining nulls ──────────────────────────</span><br>
+      df[<span class="st">'Age'</span>].<span class="fn">fillna</span>(df[<span class="st">'Age'</span>].<span class="fn">median</span>(), inplace=<span class="kw">True</span>)<br>
+      df[<span class="st">'Embarked'</span>].<span class="fn">fillna</span>(df[<span class="st">'Embarked'</span>].<span class="fn">mode</span>()[<span class="nm">0</span>], inplace=<span class="kw">True</span>)<br><br>
+      <span class="cm"># ── STEP 3: Fix outliers in Fare ──────────────────────────</span><br>
+      Q1, Q3 = df[<span class="st">'Fare'</span>].<span class="fn">quantile</span>([<span class="nm">0.25</span>, <span class="nm">0.75</span>])<br>
+      df[<span class="st">'Fare'</span>] = df[<span class="st">'Fare'</span>].<span class="fn">clip</span>(Q1-<span class="nm">1.5</span>*(Q3-Q1), Q3+<span class="nm">1.5</span>*(Q3-Q1))<br><br>
+      <span class="cm"># ── STEP 4: Encode categoricals ───────────────────────────</span><br>
+      df[<span class="st">'Sex'</span>] = df[<span class="st">'Sex'</span>].<span class="fn">map</span>({<span class="st">'male'</span>:<span class="nm">0</span>, <span class="st">'female'</span>:<span class="nm">1</span>})<br>
+      df = pd.<span class="fn">get_dummies</span>(df, columns=[<span class="st">'Embarked'</span>], drop_first=<span class="kw">True</span>)<br><br>
+      <span class="cm"># ── STEP 5: Scale numerical columns ───────────────────────</span><br>
+      <span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler<br>
+      sc = <span class="fn">StandardScaler</span>()<br>
+      df[[<span class="st">'Age'</span>, <span class="st">'Fare'</span>]] = sc.<span class="fn">fit_transform</span>(df[[<span class="st">'Age'</span>, <span class="st">'Fare'</span>]])<br><br>
+      <span class="out">print(f'Final shape: {df.shape}')  # (891, 9) — ML-ready!</span>
+    </div>
+    <div class="g3 an" style="gap:12px">
+      <div class="chip ac" style="justify-content:center;padding:11px">Uses: dropna/drop</div>
+      <div class="chip vi" style="justify-content:center;padding:11px">Uses: fillna (median/mode)</div>
+      <div class="chip am" style="justify-content:center;padding:11px">Uses: IQR clipping</div>
+      <div class="chip rs" style="justify-content:center;padding:11px">Uses: map() encoding</div>
+      <div class="chip sk" style="justify-content:center;padding:11px">Uses: get_dummies</div>
+      <div class="chip sl" style="justify-content:center;padding:11px">Uses: StandardScaler</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 16 — VIDEO C DEMO ════════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Live Demo — Video C</div></div>
+    <div class="hstrip-right"><div class="video-tag v3">Video C · Switch to Colab</div><div class="slide-num">16 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:88%"></div></div>
+  <div class="body center">
+    <div style="max-width:560px">
+      <div style="font-size:60px;margin-bottom:20px" class="an">💻</div>
+      <div class="eyebrow an" style="justify-content:center">Switching to Google Colab</div>
+      <h2 class="sec am an" style="text-align:center">Full <em>Colab Demo</em> + Mini Project</h2>
+      <p class="lead an" style="text-align:center;max-width:480px;margin:0 auto 24px">We live-code the complete Titanic preprocessing pipeline from scratch — scaling, both encoding methods, and produce an ML-ready DataFrame with shape verification at each step.</p>
+      <div class="g2 an" style="gap:10px;max-width:460px;margin:0 auto">
+        <div class="chip am" style="justify-content:center;padding:11px">⚖️ MinMax & Standard Scale</div>
+        <div class="chip sk" style="justify-content:center;padding:11px">🏷️ Label Encoding</div>
+        <div class="chip ac" style="justify-content:center;padding:11px">🔲 get_dummies One-Hot</div>
+        <div class="chip vi" style="justify-content:center;padding:11px">🚢 Titanic Full Pipeline</div>
+        <div class="chip rs" style="justify-content:center;padding:11px">✅ Shape verification</div>
+        <div class="chip sl" style="justify-content:center;padding:11px">🏆 ML-ready output</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 17 — CHEAT SHEET ══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Quick Reference</div></div>
+    <div class="hstrip-right"><div class="slide-num">17 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:94%"></div></div>
+  <div class="body">
+    <div class="eyebrow an">Reference Card</div>
+    <h2 class="sec an">Data Cleaning <em>Cheat Sheet</em></h2>
+    <div class="g3 an" style="gap:14px">
+      <div class="card">
+        <div class="card-label" style="color:var(--accent)">🔍 Audit</div>
+        <div style="font-size:12px;font-family:'JetBrains Mono';line-height:2.1;color:var(--ink-mid)">
+          df.shape<br>df.info()<br>df.isnull().sum()<br>df.describe()<br>df.duplicated().sum()<br>df.dtypes
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--rose)">🕳️ Missing Values</div>
+        <div style="font-size:12px;font-family:'JetBrains Mono';line-height:2.1;color:var(--ink-mid)">
+          df.dropna()<br>df.dropna(thresh=n)<br>df.fillna(value)<br>df.fillna(df.median())<br>df.fillna(method='ffill')<br>df.interpolate()
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--violet)">🔢 Types & Strings</div>
+        <div style="font-size:12px;font-family:'JetBrains Mono';line-height:2.1;color:var(--ink-mid)">
+          pd.to_numeric()<br>pd.to_datetime()<br>df.astype(float)<br>str.strip().lower()<br>str.replace(old, new)<br>str.contains(pattern)
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--amber)">📏 Outliers</div>
+        <div style="font-size:12px;font-family:'JetBrains Mono';line-height:2.1;color:var(--ink-mid)">
+          df.quantile(0.25/0.75)<br>IQR = Q3 - Q1<br>clip(lower, upper)<br>scipy.stats.zscore<br>abs(z) &lt; 3<br>df.drop_duplicates()
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--sky)">⚖️ Scaling</div>
+        <div style="font-size:12px;font-family:'JetBrains Mono';line-height:2.1;color:var(--ink-mid)">
+          MinMaxScaler()<br>StandardScaler()<br>scaler.fit_transform()<br>scaler.transform()<br>scaler.inverse_transform()<br>RobustScaler()
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--slate)">🏷️ Encoding</div>
+        <div style="font-size:12px;font-family:'JetBrains Mono';line-height:2.1;color:var(--ink-mid)">
+          LabelEncoder()<br>le.fit_transform()<br>pd.get_dummies()<br>drop_first=True<br>df['col'].map(dict)<br>OrdinalEncoder()
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 18 — MODULE COMPLETE ══════════════════════════════════════ -->
+<div class="slide">
+  <div class="hstrip">
+    <div class="hstrip-left"><div class="module-badge">Module 4</div><div class="hstrip-title">Complete</div></div>
+    <div class="hstrip-right"><div class="slide-num">18 / 18</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>
+  <div class="body split no-pad">
+    <div style="flex:1;padding:48px;display:flex;flex-direction:column;justify-content:center">
+      <div style="font-size:64px;margin-bottom:20px" class="an">🧹</div>
+      <div class="eyebrow an">Module 4 Complete</div>
+      <h1 class="cover-title an" style="font-size:clamp(28px,3.2vw,44px)">Your data is <em>clean.</em><br>Your models will thank you.</h1>
+      <p class="lead an" style="max-width:500px;margin-bottom:24px">In Module 5 we take this ML-ready Titanic dataset into Exploratory Data Analysis — visualising patterns, distributions, and correlations with Matplotlib and Seaborn.</p>
+      <div class="cklist an">
+        <div class="cki"><div class="cki-icon" style="background:var(--accent-bg);color:var(--accent)">📊</div><div class="cki-t"><strong>Module 5: EDA</strong> — Matplotlib & Seaborn to visualise cleaned data</div></div>
+        <div class="cki"><div class="cki-icon" style="background:var(--violet-bg);color:var(--violet)">🤖</div><div class="cki-t"><strong>Module 6: ML Basics</strong> — feed the clean data into your first models</div></div>
+        <div class="cki"><div class="cki-icon" style="background:var(--amber-bg);color:var(--amber)">🏆</div><div class="cki-t"><strong>Module 7: Capstone</strong> — end-to-end project with real Kaggle competition dataset</div></div>
+      </div>
+    </div>
+    <div style="width:300px;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;gap:16px;position:relative;overflow:hidden">
+      <div style="position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(13,158,110,.07);top:-40px;right:-60px"></div>
+      <div style="position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(91,33,182,.1);bottom:-30px;left:-30px"></div>
+      <div class="hs-logo an" style="margin-bottom:0">⚡ HackSkill</div>
+      <div class="hs-sub an" style="margin-bottom:0">hackskill.in</div>
+      <div class="card an" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);width:100%;text-align:center">
+        <div style="color:rgba(255,255,255,.45);font-size:10px;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px">Homework</div>
+        <div style="color:white;font-size:13px;line-height:1.7">Download any messy dataset from Kaggle. Apply the full 7-step pipeline. Share before/after <code style="background:rgba(255,255,255,.1);color:#6ee7b7">.info()</code> output in the comments!</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;width:100%;z-index:1" class="an">
+        <div class="chip ac" style="justify-content:center;padding:11px 14px;border-radius:10px;width:100%">👍 Like the video</div>
+        <div class="chip vi" style="justify-content:center;padding:11px 14px;border-radius:10px;width:100%">🔔 Subscribe for Module 5</div>
+        <div class="chip am" style="justify-content:center;padding:11px 14px;border-radius:10px;width:100%">⚡ Get your certificate</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<div class="nav">
+  <button class="nav-btn" onclick="go(-1)">‹</button>
+  <button class="nav-btn" onclick="go(1)">›</button>
+</div>
+<div class="hint">← → arrow keys to navigate</div>
+
+<script>
+  let cur = 0;
+  const slides = document.querySelectorAll('.slide');
+  const N = slides.length;
+  function go(d) {
+    slides[cur].classList.remove('active');
+    cur = (cur + d + N) % N;
+    slides[cur].classList.add('active');
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+  });
+</script>
+</body>
+</html>
